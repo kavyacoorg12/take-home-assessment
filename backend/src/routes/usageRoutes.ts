@@ -5,10 +5,15 @@ import { INTERNAL_SERVER_ERROR_STATUS } from "../constants/status-codes.js";
 
 const usageRoutes = Router();
 
-usageRoutes.get("/", async (_request, response) => {
+usageRoutes.get("/", async (request, response) => {
   try {
     const records = await loadUsageData();
-    response.json(records);
+    const service = request.query.service;
+    const filteredRecords = typeof service === "string"
+      ? records.filter((record) => record.service.toLowerCase() === service.toLowerCase())
+      : records;
+
+    response.json(filteredRecords);
   } catch (error) {
     console.error(`${USAGE_DATA_LOAD_ERROR}:`, error);
     response.status(INTERNAL_SERVER_ERROR_STATUS).json({ error: USAGE_DATA_LOAD_ERROR });
@@ -16,6 +21,7 @@ usageRoutes.get("/", async (_request, response) => {
 });
 
 export default usageRoutes;
+
 
 
 
