@@ -1,28 +1,41 @@
 ﻿import { useEffect, useState } from "react";
 import axios from "axios";
+import MetricCards from "./components/MetricCards";
+import ServiceFilter from "./components/ServiceFilter";
 import type { UsageApiResponse } from "./types";
-
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
 
 export default function App() {
   const [usage, setUsage] = useState<UsageApiResponse | null>(null);
+  const [selectedService, setSelectedService] = useState("");
+  const [availableServices, setAvailableServices] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
+    setLoading(true);
+    setError(null);
 
     async function fetchUsage() {
       try {
         const response = await axios.get<UsageApiResponse>("/api/usage", {
+          params: selectedService ? { service: selectedService } : undefined,
           signal: controller.signal,
         });
+
+        if (controller.signal.aborted) {
+          return;
+        }
+
         setUsage(response.data);
+
+        if (!selectedService) {
+          const services = [...new Set(response.data.records.map((record) => record.service))];
+          setAvailableServices(services.sort((a, b) => a.localeCompare(b)));
+        }
       } catch (fetchError) {
         if (!controller.signal.aborted) {
+          setUsage(null);
           setError(fetchError instanceof Error ? fetchError.message : "An unexpected error occurred.");
         }
       } finally {
@@ -34,13 +47,13 @@ export default function App() {
 
     void fetchUsage();
     return () => controller.abort();
-  }, []);
+  }, [selectedService]);
 
-  if (loading) {
+  if (loading && !usage) {
     return <main className="min-h-screen bg-slate-50 p-8 text-slate-600">Loading usage data…</main>;
   }
 
-  if (error) {
+  if (error && !usage) {
     return (
       <main className="min-h-screen bg-slate-50 p-8 text-red-700" role="alert">
         {error}
@@ -52,29 +65,19 @@ export default function App() {
     return null;
   }
 
-  const cards = [
-    { label: "Total records", value: usage.records.length.toLocaleString() },
-    { label: "Total requests", value: usage.metrics.totalRequests.toLocaleString() },
-    { label: "Total errors", value: usage.metrics.totalErrors.toLocaleString() },
-    { label: "Error rate", value: `${usage.metrics.errorRatePercentage.toFixed(2)}%` },
-    { label: "Total cost", value: currencyFormatter.format(usage.metrics.totalCostUsd) },
-  ];
-
   return (
     <main className="min-h-screen bg-slate-50 p-6 text-slate-900 sm:p-8">
       <div className="mx-auto max-w-6xl">
         <h1 className="text-3xl font-semibold tracking-tight">Service Usage Dashboard</h1>
-        <section aria-label="Usage metrics" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {cards.map((card) => (
-            <article key={card.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-medium text-slate-500">{card.label}</h2>
-              <p className="mt-2 text-2xl font-semibold tabular-nums">{card.value}</p>
-            </article>
-          ))}
-        </section>
+        <ServiceFilter
+          availableServices={availableServices}
+          selectedService={selectedService}
+          onChange={setSelectedService}
+        />
+        {loading && <p className="mt-4 text-sm text-slate-500" role="status">Updating usage data…</p>}
+        {error && <p className="mt-4 text-sm text-red-700" role="alert">{error}</p>}
+        <MetricCards metrics={usage.metrics} recordCount={usage.records.length} />
       </div>
     </main>
   );
 }
-
-
