@@ -1,4 +1,4 @@
-﻿import { UsageRecord } from "../data/loadUsageData.js";
+﻿import type { UsageRecord } from "../data/loadUsageData";
 
 export interface UsageMetrics {
   totalRequests: number;
@@ -25,3 +25,4 @@ export function calculateUsageMetrics(records: UsageRecord[]): UsageMetrics {
     totalCostUsd,
   };
 }
+

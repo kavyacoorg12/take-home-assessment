@@ -1,8 +1,8 @@
 ﻿import { Router } from "express";
-import { loadUsageData } from "../data/loadUsageData.js";
-import { calculateUsageMetrics } from "../services/usageService.js";
-import { USAGE_DATA_LOAD_ERROR } from "../constants/error-messages.js";
-import { INTERNAL_SERVER_ERROR_STATUS } from "../constants/status-codes.js";
+import { loadUsageData } from "../data/loadUsageData";
+import { calculateUsageMetrics } from "../services/usageService";
+import { USAGE_DATA_LOAD_ERROR } from "../constants/error-messages";
+import { INTERNAL_SERVER_ERROR_STATUS } from "../constants/status-codes";
 
 const usageRoutes = Router();
 
@@ -23,6 +23,7 @@ usageRoutes.get("/", async (request, response) => {
 });
 
 export default usageRoutes;
+
 
 
 

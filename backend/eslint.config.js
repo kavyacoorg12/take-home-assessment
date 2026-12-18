@@ -1,12 +1,21 @@
-﻿import globals from "globals";
-import tseslint from "typescript-eslint";
+﻿const globals = require("globals");
+const tseslint = require("typescript-eslint");
 
-export default tseslint.config(
+module.exports = tseslint.config(
+  {
+    ignores: ["dist/**"],
+  },
   ...tseslint.configs.recommended,
   {
     files: ["**/*.ts"],
     languageOptions: {
       globals: globals.node,
+    },
+  },
+  {
+    files: ["eslint.config.js"],
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
     },
   },
 );

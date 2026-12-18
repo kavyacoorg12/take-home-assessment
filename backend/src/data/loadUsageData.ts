@@ -1,5 +1,6 @@
 ﻿import { readFile } from "node:fs/promises";
-import { INVALID_USAGE_DATA_STRUCTURE_ERROR, INVALID_USAGE_RECORD_ERROR } from "../constants/error-messages.js";
+import { resolve } from "node:path";
+import { INVALID_USAGE_DATA_STRUCTURE_ERROR, INVALID_USAGE_RECORD_ERROR } from "../constants/error-messages";
 
 export interface UsageRecord {
   date: string;
@@ -11,7 +12,7 @@ export interface UsageRecord {
   cost_usd: number;
 }
 
-const dataFile = new URL("../../service-usage.json", import.meta.url);
+const dataFile = resolve(__dirname, "../../service-usage.json");
 
 function isUsageRecord(value: unknown): value is UsageRecord {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -70,4 +71,5 @@ export async function loadUsageData(): Promise<UsageRecord[]> {
 
   return Array.from(uniqueRecords.values());
 }
+
 
