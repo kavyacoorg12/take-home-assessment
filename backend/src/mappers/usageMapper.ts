@@ -2,6 +2,7 @@
 import type {
   DailyUsage,
   UsageData,
+  UsageDataQuality,
   UsageMetrics,
   UsagePagination,
 } from "../services/usage.service.interface";
@@ -12,6 +13,7 @@ export function mapUsageResponse(
   pagination: UsagePagination,
   dailyUsage: DailyUsage[],
   availableServices: string[],
+  dataQuality: UsageDataQuality,
 ): UsageData {
-  return { records, metrics, pagination, dailyUsage, availableServices };
+  return { records, metrics, pagination, dailyUsage, availableServices, dataQuality };
 }

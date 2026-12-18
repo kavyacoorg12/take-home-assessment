@@ -3,7 +3,9 @@ import { mapUsageResponse } from "../mappers/usageMapper";
 import type { UsageRecord } from "../data/loadUsageData";
 import type {
   DailyUsage,
+  NegativeCostAnomaly,
   UsageData,
+  UsageDataQuality,
   UsageMetrics,
   UsageInterface,
   UsagePagination,
@@ -11,7 +13,19 @@ import type {
 
 export class UsageService implements UsageInterface {
   async getUsageData(service?: string, requestedPage = 1, requestedPageSize = 10): Promise<UsageData> {
-    const records = await loadUsageData();
+    const { records, duplicateRecordsRemoved } = await loadUsageData();
+
+    const dataQuality: UsageDataQuality = {
+      duplicateRecordsRemoved,
+      negativeCostRecords: records
+        .filter((record) => record.cost_usd < 0)
+        .map((record): NegativeCostAnomaly => ({
+          date: record.date,
+          service: record.service,
+          region: record.region,
+          cost_usd: record.cost_usd,
+        })),
+    };
 
     const servicesByNormalizedName = new Map<string, string>();
     for (const record of records) {
@@ -44,7 +58,7 @@ export class UsageService implements UsageInterface {
     const firstRecordIndex = (currentPage - 1) * pageSize;
     const pageRecords = filteredRecords.slice(firstRecordIndex, firstRecordIndex + pageSize);
 
-    return mapUsageResponse(pageRecords, metrics, pagination, dailyUsage, availableServices);
+    return mapUsageResponse(pageRecords, metrics, pagination, dailyUsage, availableServices, dataQuality);
   }
 
   private _calculateUsageMetrics(records: UsageRecord[]): UsageMetrics {

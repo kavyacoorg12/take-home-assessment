@@ -6,6 +6,11 @@ import UsageTable from "./components/UsageTable";
 import UsageTrendChart from "./components/UsageTrendChart";
 import type { UsageApiResponse, UsageData } from "./types";
 
+const currencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+
 export default function App() {
   const [usage, setUsage] = useState<UsageData | null>(null);
   const [selectedService, setSelectedService] = useState("");
@@ -94,6 +99,39 @@ export default function App() {
           selectedService={selectedService}
           onChange={handleServiceChange}
         />
+        {usage.dataQuality && (
+          usage.dataQuality.duplicateRecordsRemoved > 0 ||
+          usage.dataQuality.negativeCostRecords.length > 0
+        ) && (
+          <aside
+            aria-label="Data quality notices"
+            role="status"
+            className="mt-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+          >
+            {usage.dataQuality.duplicateRecordsRemoved > 0 && (
+              <p>
+                {usage.dataQuality.duplicateRecordsRemoved.toLocaleString()} exact duplicate{" "}
+                {usage.dataQuality.duplicateRecordsRemoved === 1 ? "record was" : "records were"} removed before metrics were calculated.
+              </p>
+            )}
+            {usage.dataQuality.negativeCostRecords.length > 0 && (
+              <div className={usage.dataQuality.duplicateRecordsRemoved > 0 ? "mt-2" : undefined}>
+                <p>
+                  {usage.dataQuality.negativeCostRecords.length === 1
+                    ? "A negative cost was detected"
+                    : `${usage.dataQuality.negativeCostRecords.length.toLocaleString()} negative costs were detected`}. Negative cost values are excluded from the gross total cost.
+                </p>
+                <ul className="mt-1 list-inside list-disc">
+                  {usage.dataQuality.negativeCostRecords.map((record) => (
+                    <li key={`${record.date}-${record.service}-${record.region}-${record.cost_usd}`}>
+                      {record.service} · {record.date} · {currencyFormatter.format(record.cost_usd)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </aside>
+        )}
         {loading && <p className="mt-4 text-sm text-slate-500" role="status">Updating usage data…</p>}
         {error && <p className="mt-4 text-sm text-red-700" role="alert">{error}</p>}
         <MetricCards metrics={usage.metrics} recordCount={usage.pagination.totalRecords} />

@@ -19,6 +19,19 @@ export interface UsageData {
   pagination: UsagePagination;
   dailyUsage: DailyUsage[];
   availableServices: string[];
+  dataQuality: UsageDataQuality;
+}
+
+export interface UsageDataQuality {
+  duplicateRecordsRemoved: number;
+  negativeCostRecords: NegativeCostAnomaly[];
+}
+
+export interface NegativeCostAnomaly {
+  date: string;
+  service: string;
+  region: string;
+  cost_usd: number;
 }
 
 export interface UsagePagination {
