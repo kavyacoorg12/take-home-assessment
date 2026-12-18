@@ -1,2 +1,3 @@
-﻿export const INTERNAL_SERVER_ERROR_STATUS = 500;
-
+﻿export enum HttpStatusCode {
+  InternalServerError = 500,
+}

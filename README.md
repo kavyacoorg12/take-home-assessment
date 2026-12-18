@@ -4,61 +4,75 @@ A full-stack dashboard for monitoring service usage. It displays usage metrics, 
 
 ## Tech Stack
 
-**Frontend**
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- Recharts
-- Axios
+**Frontend:** React, TypeScript, Vite, Tailwind CSS, Recharts, Axios
 
-**Backend**
-- Node.js
-- Express
-- TypeScript
-- CommonJS
+**Backend:** Node.js, Express, TypeScript
 
-**Development Tools**
-- npm
-- concurrently
-- Git
+**Development Tools:** npm, concurrently, ESLint, Git
 
-**Data Source**
-- JSON file (`service-usage.json`)
+**Data Source:** JSON file (`service-usage.json`)
+
+## Features
+
+- Displays total requests, total errors, error rate, and total cost.
+- Visualizes daily request trends and error rates.
+- Supports filtering records by service.
+- Displays usage records in a paginated table.
+- Handles loading and API error states.
 
 ## Project Structure
 
 ```text
-ID8NXT/
+take-home-assessment/
 ├── backend/
 │   ├── src/
 │   │   ├── constants/
+│   │   ├── controllers/
 │   │   ├── data/
+│   │   ├── mappers/
 │   │   ├── routes/
 │   │   ├── services/
 │   │   └── index.ts
-│   ├── service-usage.json
+│   ├── eslint.config.js
+│   ├── package-lock.json
 │   ├── package.json
+│   ├── service-usage.json
 │   └── tsconfig.json
 │
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   ├── types.ts
 │   │   ├── App.tsx
-│   │   └── main.tsx
-│   └── package.json
+│   │   ├── index.css
+│   │   ├── main.tsx
+│   │   └── types.ts
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── vite.config.ts
 │
-├── package.json
 ├── package-lock.json
+├── package.json
 ├── .gitignore
 └── README.md
 ```
 
+## Backend Architecture
+
+The backend follows a layered architecture:
+
+- **Routes:** Define API endpoints.
+- **Controllers:** Handle HTTP requests and responses.
+- **Services:** Handle data loading, filtering, and metric calculations.
+- **Mappers:** Structure API responses.
+- **Data Loader:** Validates and loads usage records.
+
 ## Prerequisites
 
-- Node.js 20.19 or newer, or Node.js 22.12 or newer.
+- Node.js 20.19.x or later within the 20.x line, or Node.js 22.12 or newer.
 - npm
+- Git
 
 ## Setup
 
@@ -69,7 +83,7 @@ git clone https://github.com/kavyacoorg12/take-home-assessment
 cd take-home-assessment
 ```
 
-Install dependencies for the root project and both applications:
+Install dependencies:
 
 ```bash
 npm install
@@ -77,43 +91,49 @@ npm --prefix backend install
 npm --prefix frontend install
 ```
 
-Create a `.env` file inside the `backend/` directory:
+Create a `.env` file inside `backend/`:
 
 ```env
 PORT=3000
 ```
 
-## Run the Application
+## Running the Application
 
-From the project root, run:
+Start both applications from the project root:
 
 ```bash
 npm run dev
 ```
 
-This starts both the backend and frontend concurrently.
+- Frontend: Usually `http://localhost:5173` (use the URL printed by Vite).
+- Backend API: `http://localhost:3000/api/usage`
 
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:3000/api/usage
+The frontend uses Vite's development proxy to communicate with the backend.
 
-The frontend uses Vite's proxy to forward `/api` requests to the backend.
-
-Press `Ctrl + C` to stop both servers.
-
-## API Endpoints
+## API Documentation
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/usage` | Retrieve usage records and metrics |
+| GET | `/api/usage` | Retrieve all usage records and metrics |
 | GET | `/api/usage?service=payments-api` | Retrieve records filtered by service |
 
-The API response includes usage records and calculated metrics:
-- Total requests
-- Total errors
-- Error rate percentage
-- Total cost in USD
+Service filtering is case-insensitive, and metrics are calculated based on the filtered records.
 
-## Production Builds
+**Response Structure**
+
+```ts
+{
+  records: UsageRecord[];
+  metrics: {
+    totalRequests: number;
+    totalErrors: number;
+    errorRatePercentage: number;
+    totalCostUsd: number;
+  };
+}
+```
+
+## Build
 
 Build the backend:
 
@@ -125,4 +145,12 @@ Build the frontend:
 
 ```bash
 npm --prefix frontend run build
+```
+
+## Linting
+
+Run ESLint on the backend source files:
+
+```bash
+npm --prefix backend run lint
 ```

@@ -12,10 +12,4 @@ module.exports = tseslint.config(
       globals: globals.node,
     },
   },
-  {
-    files: ["eslint.config.js"],
-    rules: {
-      "@typescript-eslint/no-require-imports": "off",
-    },
-  },
 );

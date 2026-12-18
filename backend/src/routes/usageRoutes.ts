@@ -1,31 +1,10 @@
-﻿import { Router } from "express";
-import { loadUsageData } from "../data/loadUsageData";
-import { calculateUsageMetrics } from "../services/usageService";
-import { USAGE_DATA_LOAD_ERROR } from "../constants/error-messages";
-import { INTERNAL_SERVER_ERROR_STATUS } from "../constants/status-codes";
+import { Router } from "express";
+import { UsageController } from "../controllers/usageController";
+import { UsageService } from "../services/usageService";
 
 const usageRoutes = Router();
+const usageController = new UsageController(new UsageService());
 
-usageRoutes.get("/", async (request, response) => {
-  try {
-    const records = await loadUsageData();
-    const service = request.query.service;
-    const filteredRecords = typeof service === "string"
-      ? records.filter((record) => record.service.toLowerCase() === service.toLowerCase())
-      : records;
-
-    const metrics = calculateUsageMetrics(filteredRecords);
-    response.json({ records: filteredRecords, metrics });
-  } catch (error) {
-    console.error(`${USAGE_DATA_LOAD_ERROR}:`, error);
-    response.status(INTERNAL_SERVER_ERROR_STATUS).json({ error: USAGE_DATA_LOAD_ERROR });
-  }
-});
+usageRoutes.get("/", usageController.getUsage);
 
 export default usageRoutes;
-
-
-
-
-
-
