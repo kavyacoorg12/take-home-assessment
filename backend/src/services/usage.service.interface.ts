@@ -8,10 +8,16 @@ export interface UsageMetrics {
 }
 
 export interface UsageApiResponse {
+  success: boolean;
+  message: string;
+  data: UsageData | null;
+}
+
+export interface UsageData {
   records: UsageRecord[];
   metrics: UsageMetrics;
 }
 
-export interface UsageServiceInterface {
-  getUsageData(service?: string): Promise<UsageApiResponse>;
+export interface UsageInterface {
+  getUsageData(service?: string): Promise<UsageData>;
 }

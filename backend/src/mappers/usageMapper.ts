@@ -1,9 +1,9 @@
 ﻿import type { UsageRecord } from "../data/loadUsageData";
-import type { UsageApiResponse, UsageMetrics } from "../services/usageService.interface";
+import type { UsageData, UsageMetrics } from "../services/usage.service.interface";
 
 export function mapUsageResponse(
   records: UsageRecord[],
   metrics: UsageMetrics,
-): UsageApiResponse {
+): UsageData {
   return { records, metrics };
 }

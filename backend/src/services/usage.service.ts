@@ -1,21 +1,21 @@
 ﻿import { loadUsageData } from "../data/loadUsageData";
 import { mapUsageResponse } from "../mappers/usageMapper";
 import type { UsageRecord } from "../data/loadUsageData";
-import type { UsageApiResponse, UsageMetrics, UsageServiceInterface } from "./usageService.interface";
+import type { UsageData, UsageMetrics, UsageInterface } from "./usage.service.interface";
 
-export class UsageService implements UsageServiceInterface {
-  async getUsageData(service?: string): Promise<UsageApiResponse> {
+export class UsageService implements UsageInterface {
+  async getUsageData(service?: string): Promise<UsageData> {
     const records = await loadUsageData();
     
     const filteredRecords = typeof service === "string"
       ? records.filter((record) => record.service.toLowerCase() === service.toLowerCase())
       : records;
-    const metrics = this.calculateUsageMetrics(filteredRecords);
+    const metrics = this._calculateUsageMetrics(filteredRecords);
 
     return mapUsageResponse(filteredRecords, metrics);
   }
 
-  private calculateUsageMetrics(records: UsageRecord[]): UsageMetrics {
+  private _calculateUsageMetrics(records: UsageRecord[]): UsageMetrics {
     const totalRequests = records.reduce((total, record) => total + record.requests, 0);
     const totalErrors = records.reduce((total, record) => total + record.errors, 0);
     const totalCostUsd = records.reduce(

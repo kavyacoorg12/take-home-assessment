@@ -16,6 +16,12 @@ export interface UsageMetrics {
 }
 
 export interface UsageApiResponse {
+  success: boolean;
+  message: string;
+  data: UsageData | null;
+}
+
+export interface UsageData {
   records: UsageRecord[];
   metrics: UsageMetrics;
 }

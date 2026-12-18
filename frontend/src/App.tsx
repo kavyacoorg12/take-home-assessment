@@ -4,10 +4,10 @@ import MetricCards from "./components/MetricCards";
 import ServiceFilter from "./components/ServiceFilter";
 import UsageTable from "./components/UsageTable";
 import UsageTrendChart from "./components/UsageTrendChart";
-import type { UsageApiResponse } from "./types";
+import type { UsageApiResponse, UsageData } from "./types";
 
 export default function App() {
-  const [usage, setUsage] = useState<UsageApiResponse | null>(null);
+  const [usage, setUsage] = useState<UsageData | null>(null);
   const [selectedService, setSelectedService] = useState("");
   const [availableServices, setAvailableServices] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -29,10 +29,15 @@ export default function App() {
           return;
         }
 
-        setUsage(response.data);
+        if (!response.data.success || !response.data.data) {
+          throw new Error(response.data.message);
+        }
+
+        const usageData = response.data.data;
+        setUsage(usageData);
 
         if (!selectedService) {
-          const services = [...new Set(response.data.records.map((record) => record.service))];
+          const services = [...new Set(usageData.records.map((record) => record.service))];
           setAvailableServices(services.sort((a, b) => a.localeCompare(b)));
         }
       } catch (fetchError) {
