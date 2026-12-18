@@ -14,5 +14,24 @@ const dataFile = new URL("../../service-usage.json", import.meta.url);
 
 export async function loadUsageData(): Promise<UsageRecord[]> {
   const contents = await readFile(dataFile, "utf8");
-  return JSON.parse(contents) as UsageRecord[];
+  const records = JSON.parse(contents) as UsageRecord[];
+  const uniqueRecords = new Map<string, UsageRecord>();
+
+  for (const record of records) {
+    const key = JSON.stringify([
+      record.date,
+      record.service,
+      record.region,
+      record.requests,
+      record.errors,
+      record.p95_ms,
+      record.cost_usd,
+    ]);
+
+    if (!uniqueRecords.has(key)) {
+      uniqueRecords.set(key, record);
+    }
+  }
+
+  return Array.from(uniqueRecords.values());
 }
