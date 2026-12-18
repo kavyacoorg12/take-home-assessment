@@ -7,48 +7,17 @@
   XAxis,
   YAxis,
 } from "recharts";
-import type { UsageRecord } from "../types";
+import type { DailyUsage } from "../types";
 
 interface UsageTrendChartProps {
-  records: UsageRecord[];
-}
-
-interface DailyUsage {
-  date: string;
-  requests: number;
-  errors: number;
-  errorRatePercentage: number;
+  dailyUsage: DailyUsage[];
 }
 
 function formatDate(date: string): string {
   return `${date.slice(5, 7)}/${date.slice(8, 10)}`;
 }
 
-export default function UsageTrendChart({ records }: UsageTrendChartProps) {
-  const totalsByDate = new Map<string, { date: string; requests: number; errors: number }>();
-
-  for (const record of records) {
-    const dailyTotal = totalsByDate.get(record.date);
-
-    if (dailyTotal) {
-      dailyTotal.requests += record.requests;
-      dailyTotal.errors += record.errors;
-    } else {
-      totalsByDate.set(record.date, {
-        date: record.date,
-        requests: record.requests,
-        errors: record.errors,
-      });
-    }
-  }
-
-  const dailyUsage: DailyUsage[] = Array.from(totalsByDate.values())
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .map((day) => ({
-      ...day,
-      errorRatePercentage: day.requests === 0 ? 0 : (day.errors / day.requests) * 100,
-    }));
-
+export default function UsageTrendChart({ dailyUsage }: UsageTrendChartProps) {
   if (dailyUsage.length === 0) {
     return (
       <section aria-label="Daily usage trends" className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">

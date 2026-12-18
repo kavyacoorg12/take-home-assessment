@@ -4,6 +4,15 @@ import { USAGE_DATA_RETRIEVED_SUCCESSFULLY } from "../constants/success-messages
 import { HttpStatusCode } from "../constants/status-codes";
 import type { UsageApiResponse, UsageInterface } from "../services/usage.service.interface";
 
+function parsePositiveInteger(value: unknown, fallback: number): number {
+  if (typeof value !== "string" || !/^\d+$/.test(value)) {
+    return fallback;
+  }
+
+  const parsedValue = Number(value);
+  return Number.isSafeInteger(parsedValue) && parsedValue > 0 ? parsedValue : fallback;
+}
+
 export class UsageController {
   constructor(private readonly _usageService: UsageInterface) {}
 
@@ -12,7 +21,9 @@ export class UsageController {
       const service = typeof request.query.service === "string"
         ? request.query.service
         : undefined;
-      const data = await this._usageService.getUsageData(service);
+      const page = parsePositiveInteger(request.query.page, 1);
+      const limit = parsePositiveInteger(request.query.limit, 10);
+      const data = await this._usageService.getUsageData(service, page, limit);
 
       const usageResponse: UsageApiResponse = {
         success: true,

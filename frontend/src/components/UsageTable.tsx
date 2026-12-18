@@ -1,8 +1,10 @@
-﻿import { useEffect, useState } from "react";
-import type { UsageRecord } from "../types";
+﻿import type { UsagePagination, UsageRecord } from "../types";
 
 interface UsageTableProps {
   records: UsageRecord[];
+  pagination: UsagePagination;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
 }
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
@@ -12,13 +14,13 @@ const currencyFormatter = new Intl.NumberFormat("en-US", {
 
 const pageSizeOptions = [10, 25, 50];
 
-export default function UsageTable({ records }: UsageTableProps) {
-  const [pageSize, setPageSize] = useState(10);
-  const [currentPage, setCurrentPage] = useState(1);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [records, pageSize]);
+export default function UsageTable({
+  records,
+  pagination,
+  onPageChange,
+  onPageSizeChange,
+}: UsageTableProps) {
+  const { currentPage, pageSize, totalRecords, totalPages } = pagination;
 
   if (records.length === 0) {
     return (
@@ -29,11 +31,9 @@ export default function UsageTable({ records }: UsageTableProps) {
     );
   }
 
-  const totalPages = Math.max(1, Math.ceil(records.length / pageSize));
   const firstRecordIndex = (currentPage - 1) * pageSize;
-  const pageRecords = records.slice(firstRecordIndex, firstRecordIndex + pageSize);
-  const firstRecordNumber = firstRecordIndex + 1;
-  const lastRecordNumber = Math.min(firstRecordIndex + pageSize, records.length);
+  const firstRecordNumber = totalRecords === 0 ? 0 : firstRecordIndex + 1;
+  const lastRecordNumber = Math.min(firstRecordIndex + records.length, totalRecords);
 
   return (
     <section aria-label="Usage records" className="mt-6 w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
@@ -43,7 +43,7 @@ export default function UsageTable({ records }: UsageTableProps) {
           <p className="mt-1 text-sm text-slate-500">Daily service activity and performance details</p>
         </div>
         <span className="inline-flex w-fit items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-200">
-          {records.length.toLocaleString()} records
+          {totalRecords.toLocaleString()} records
         </span>
       </header>
 
@@ -62,7 +62,7 @@ export default function UsageTable({ records }: UsageTableProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-slate-700">
-            {pageRecords.map((record, index) => {
+            {records.map((record, index) => {
               const errorRate = record.requests === 0
                 ? 0
                 : (record.errors / record.requests) * 100;
@@ -99,7 +99,7 @@ export default function UsageTable({ records }: UsageTableProps) {
           <select
             id="usage-page-size"
             value={pageSize}
-            onChange={(event) => setPageSize(Number(event.target.value))}
+            onChange={(event) => onPageSizeChange(Number(event.target.value))}
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           >
             {pageSizeOptions.map((option) => (
@@ -108,7 +108,7 @@ export default function UsageTable({ records }: UsageTableProps) {
           </select>
           <button
             type="button"
-            onClick={() => setCurrentPage((page) => page - 1)}
+            onClick={() => onPageChange(currentPage - 1)}
             disabled={currentPage === 1}
             className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
           >
@@ -119,7 +119,7 @@ export default function UsageTable({ records }: UsageTableProps) {
           </span>
           <button
             type="button"
-            onClick={() => setCurrentPage((page) => page + 1)}
+            onClick={() => onPageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
             className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
           >

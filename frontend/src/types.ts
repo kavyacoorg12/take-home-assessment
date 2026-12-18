@@ -24,4 +24,21 @@ export interface UsageApiResponse {
 export interface UsageData {
   records: UsageRecord[];
   metrics: UsageMetrics;
+  pagination: UsagePagination;
+  dailyUsage: DailyUsage[];
+  availableServices: string[];
+}
+
+export interface UsagePagination {
+  currentPage: number;
+  pageSize: number;
+  totalRecords: number;
+  totalPages: number;
+}
+
+export interface DailyUsage {
+  date: string;
+  requests: number;
+  errors: number;
+  errorRatePercentage: number;
 }

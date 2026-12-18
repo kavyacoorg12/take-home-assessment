@@ -10,6 +10,8 @@ export default function App() {
   const [usage, setUsage] = useState<UsageData | null>(null);
   const [selectedService, setSelectedService] = useState("");
   const [availableServices, setAvailableServices] = useState<string[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,7 +23,11 @@ export default function App() {
     async function fetchUsage() {
       try {
         const response = await axios.get<UsageApiResponse>("/api/usage", {
-          params: selectedService ? { service: selectedService } : undefined,
+          params: {
+            service: selectedService || undefined,
+            page: currentPage,
+            limit: pageSize,
+          },
           signal: controller.signal,
         });
 
@@ -35,11 +41,8 @@ export default function App() {
 
         const usageData = response.data.data;
         setUsage(usageData);
-
-        if (!selectedService) {
-          const services = [...new Set(usageData.records.map((record) => record.service))];
-          setAvailableServices(services.sort((a, b) => a.localeCompare(b)));
-        }
+        setCurrentPage(usageData.pagination.currentPage);
+        setAvailableServices(usageData.availableServices);
       } catch (fetchError) {
         if (!controller.signal.aborted) {
           setUsage(null);
@@ -54,7 +57,17 @@ export default function App() {
 
     void fetchUsage();
     return () => controller.abort();
-  }, [selectedService]);
+  }, [selectedService, currentPage, pageSize]);
+
+  function handleServiceChange(service: string) {
+    setSelectedService(service);
+    setCurrentPage(1);
+  }
+
+  function handlePageSizeChange(nextPageSize: number) {
+    setPageSize(nextPageSize);
+    setCurrentPage(1);
+  }
 
   if (loading && !usage) {
     return <main className="min-h-screen bg-slate-50 p-8 text-slate-600">Loading usage data…</main>;
@@ -79,13 +92,18 @@ export default function App() {
         <ServiceFilter
           availableServices={availableServices}
           selectedService={selectedService}
-          onChange={setSelectedService}
+          onChange={handleServiceChange}
         />
         {loading && <p className="mt-4 text-sm text-slate-500" role="status">Updating usage data…</p>}
         {error && <p className="mt-4 text-sm text-red-700" role="alert">{error}</p>}
-        <MetricCards metrics={usage.metrics} recordCount={usage.records.length} />
-        <UsageTrendChart records={usage.records} />
-        <UsageTable records={usage.records} />
+        <MetricCards metrics={usage.metrics} recordCount={usage.pagination.totalRecords} />
+        <UsageTrendChart dailyUsage={usage.dailyUsage} />
+        <UsageTable
+          records={usage.records}
+          pagination={usage.pagination}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={handlePageSizeChange}
+        />
       </div>
     </main>
   );
