@@ -2,6 +2,8 @@
 import axios from "axios";
 import MetricCards from "./components/MetricCards";
 import ServiceFilter from "./components/ServiceFilter";
+import UsageTable from "./components/UsageTable";
+import UsageTrendChart from "./components/UsageTrendChart";
 import type { UsageApiResponse } from "./types";
 
 export default function App() {
@@ -66,8 +68,8 @@ export default function App() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 text-slate-900 sm:p-8">
-      <div className="mx-auto max-w-6xl">
+    <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full">
         <h1 className="text-3xl font-semibold tracking-tight">Service Usage Dashboard</h1>
         <ServiceFilter
           availableServices={availableServices}
@@ -77,7 +79,12 @@ export default function App() {
         {loading && <p className="mt-4 text-sm text-slate-500" role="status">Updating usage data…</p>}
         {error && <p className="mt-4 text-sm text-red-700" role="alert">{error}</p>}
         <MetricCards metrics={usage.metrics} recordCount={usage.records.length} />
+        <UsageTrendChart records={usage.records} />
+        <UsageTable records={usage.records} />
       </div>
     </main>
   );
 }
+
+
+

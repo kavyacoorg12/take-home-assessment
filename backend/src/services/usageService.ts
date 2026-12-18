@@ -1,4 +1,4 @@
-﻿import type { UsageRecord } from "../data/loadUsageData.js";
+﻿import { UsageRecord } from "../data/loadUsageData.js";
 
 export interface UsageMetrics {
   totalRequests: number;
